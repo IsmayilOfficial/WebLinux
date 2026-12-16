@@ -1,21 +1,43 @@
 <!doctype html>
-<html lang="en" class="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebLinux — Linux Environments, Anywhere</title>
-    <meta name="description" content="Professional Linux workspace with browser sandboxing, real container runtimes, developer tools, environment management, and system diagnostics." />
-    <meta property="og:title" content="WebLinux" />
-    <meta property="og:description" content="Professional Linux workspace with browser sandboxing, real container runtimes, developer tools, environment management, and system diagnostics." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' ws: wss: http: https:; worker-src 'self' blob:; frame-src 'self' blob: http: https:; object-src 'none'; base-uri 'self'; form-action 'self'" />
-  </head>
-  <body class="overflow-hidden select-none antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e1b">
+  <meta name="description" content="WebLinux — a browser-based Linux-style workspace and system dashboard.">
+  <title>WebLinux — Linux Workspace</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="desktop" id="desktop">
+    <header class="topbar">
+      <button class="brand" id="menuButton" aria-label="Open applications"><span class="brand-mark">W</span><span>WebLinux</span></button>
+      <div class="top-center"><span class="status-dot"></span><span id="topStatus">Browser workspace ready</span></div>
+      <div class="top-actions"><span id="clock">--:--</span><button class="icon-button" id="aboutButton" title="About WebLinux">ⓘ</button></div>
+    </header>
+    <main class="workspace">
+      <aside class="dock" aria-label="Applications">
+        <button class="dock-item active" data-app="overview" title="Overview">◫</button>
+        <button class="dock-item" data-app="terminal" title="Terminal">›_</button>
+        <button class="dock-item" data-app="files" title="Files">▰</button>
+        <button class="dock-item" data-app="monitor" title="System Monitor">▥</button>
+        <button class="dock-item" data-app="assistant" title="Linux Assistant">✧</button>
+        <span class="dock-spacer"></span>
+        <button class="dock-item" data-app="settings" title="Settings">⚙</button>
+      </aside>
+      <section class="content" id="content">
+        <div class="welcome-row"><div><div class="eyebrow">YOUR BROWSER WORKSPACE</div><h1>Good to see you.</h1><p class="muted">A clean Linux-inspired workspace, running right in your browser.</p></div><div class="date-chip" id="dateLabel"></div></div>
+        <section class="hero-card"><div><div class="eyebrow light">WEBLINUX DESKTOP</div><h2>Your workspace.<br>One browser tab away.</h2><p>Explore your tools, inspect the workspace, and try safe terminal commands.</p><button class="primary-button" data-open="terminal">Open Terminal <span>→</span></button></div><div class="hero-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="terminal-art"><div class="terminal-dots"><i></i><i></i><i></i></div><span>isi@weblinux:~$</span><b>_</b></div></div></section>
+        <div class="section-heading"><div><h2>Workspace overview</h2><p class="muted">Your browser session at a glance</p></div><span class="live-pill"><i></i> LIVE</span></div>
+        <div class="stat-grid"><article class="stat-card"><span class="stat-icon purple">◈</span><span class="stat-label">Workspace</span><strong>Browser sandbox</strong><small>Local session</small></article><article class="stat-card"><span class="stat-icon blue">⌘</span><span class="stat-label">Applications</span><strong>6 tools</strong><small>Ready to open</small></article><article class="stat-card"><span class="stat-icon green">✓</span><span class="stat-label">System status</span><strong>Operational</strong><small>No issues detected</small></article><article class="stat-card"><span class="stat-icon amber">◷</span><span class="stat-label">Session</span><strong id="sessionTime">00:00</strong><small>Time in workspace</small></article></div>
+        <div class="section-heading"><div><h2>Quick launch</h2><p class="muted">Pick up where you want to work</p></div></div>
+        <div class="app-grid"><button class="app-card" data-open="terminal"><span class="app-icon terminal-icon">›_</span><span><b>Terminal</b><small>Try shell-style commands</small></span><span class="card-arrow">↗</span></button><button class="app-card" data-open="files"><span class="app-icon files-icon">▰</span><span><b>File Explorer</b><small>Browse sample workspace</small></span><span class="card-arrow">↗</span></button><button class="app-card" data-open="monitor"><span class="app-icon monitor-icon">▥</span><span><b>System Monitor</b><small>View session information</small></span><span class="card-arrow">↗</span></button><button class="app-card" data-open="assistant"><span class="app-icon assistant-icon">✧</span><span><b>Linux Assistant</b><small>Guided safe diagnostics</small></span><span class="card-arrow">↗</span></button></div>
+        <footer class="footer-note">WebLinux is a browser-based workspace simulation. It does not access your host operating system or run real Linux processes.</footer>
+      </section>
+    </main>
+    <div class="menu hidden" id="appMenu"><div class="menu-title">Applications</div><button data-open="overview">◫ <span>Overview</span></button><button data-open="terminal">›_ <span>Terminal</span></button><button data-open="files">▰ <span>File Explorer</span></button><button data-open="monitor">▥ <span>System Monitor</span></button><button data-open="assistant">✧ <span>Linux Assistant</span></button><button data-open="settings">⚙ <span>Settings</span></button></div>
+    <div class="toast hidden" id="toast" role="status"></div>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
 </html>
