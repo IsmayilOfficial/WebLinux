@@ -6,6 +6,8 @@
   const started = Date.now();
   const history = [];
   let toastTimer;
+  // Keep the VM iframe alive when switching between desktop applications.
+  let vmFrame = null;
   const showToast = (message) => { toast.textContent = message; toast.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600); };
   const updateClock = () => {
     const now = new Date();
@@ -19,7 +21,22 @@
   const apps = {
     overview: () => { content.innerHTML = homeMarkup; },
     terminal: () => {
-      content.innerHTML = `<div class="window-panel vm-panel"><div class="window-head"><div><h2>Linux Virtual Machine</h2><span class="muted">Real 32-bit Linux running in your browser with v86</span></div><div class="vm-actions"><a class="vm-link" href="https://copy.sh/v86/?profile=buildroot" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button data-open="overview">← Home</button></div></div><div class="vm-notice"><strong>WebLinux Linux VM</strong><span>Booting a lightweight Buildroot Linux system. The emulator and OS image are loaded from the v86 project servers. First boot may take a little while.</span></div><div class="vm-frame-wrap"><iframe class="vm-frame" title="Buildroot Linux virtual machine" src="https://copy.sh/v86/?profile=buildroot" allow="fullscreen; clipboard-read; clipboard-write; autoplay" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="vm-footnote">This is a genuine Linux kernel and userland emulated locally in your browser. It is a lightweight 32-bit Buildroot environment, not a full Ubuntu desktop. Internet access, persistence, and performance depend on the emulator profile and browser.</p></div>`;
+      content.innerHTML = `<div class="window-panel vm-panel"><div class="window-head"><div><h2>Linux Virtual Machine</h2><span class="muted">Real 32-bit Linux running in your browser with v86</span></div><div class="vm-actions"><a class="vm-link" href="https://copy.sh/v86/?profile=buildroot" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button data-open="overview">← Home</button></div></div><div class="vm-notice"><strong>WebLinux Linux VM</strong><span id="vmSessionNotice">Booting a lightweight Buildroot Linux system. First boot may take a little while.</span></div><div class="vm-frame-wrap"><div id="vmFrameMount"></div></div><p class="vm-footnote">This is a genuine Linux kernel and userland emulated in your browser. It is a lightweight 32-bit Buildroot environment, not a full Ubuntu desktop. Switch to other WebLinux apps and return here without restarting the VM. Guest networking and saved changes depend on the profile.</p></div>`;
+      const mount = $('#vmFrameMount');
+      if (!vmFrame) {
+        vmFrame = document.createElement('iframe');
+        vmFrame.className = 'vm-frame';
+        vmFrame.title = 'Buildroot Linux virtual machine';
+        vmFrame.src = 'https://copy.sh/v86/?profile=buildroot';
+        vmFrame.allow = 'fullscreen; clipboard-read; clipboard-write; autoplay';
+        vmFrame.loading = 'eager';
+        vmFrame.referrerPolicy = 'strict-origin-when-cross-origin';
+        vmFrame.addEventListener('load', () => {
+          const notice = $('#vmSessionNotice');
+          if (notice) notice.textContent = 'The emulator page loaded. Linux startup may still be in progress.';
+        });
+      }
+      mount.appendChild(vmFrame);
     },
     files: () => {
       content.innerHTML = `<div class="window-panel"><div class="window-head"><div><h2>File Explorer</h2><span class="muted">/home/isi · demo workspace</span></div><button data-open="overview">← Home</button></div><div class="window-body"><div class="file-list"><div class="file-row"><span>📁 &nbsp; Documents</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Downloads</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Projects</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Pictures</span><small>Folder</small></div><div class="file-row"><span>📄 &nbsp; README.md</span><small>1.2 KB</small></div><div class="file-row"><span>📄 &nbsp; notes.txt</span><small>640 B</small></div><div class="file-row"><span>⚙ &nbsp; .bashrc</span><small>2.1 KB</small></div></div><p class="muted" style="margin-top:14px">These are example entries for the interface. Your computer's files are not accessed.</p></div></div>`;
