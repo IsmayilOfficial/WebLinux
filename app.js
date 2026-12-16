@@ -19,10 +19,7 @@
   const apps = {
     overview: () => { content.innerHTML = homeMarkup; },
     terminal: () => {
-      content.innerHTML = `<div class="window-panel"><div class="window-head"><div><h2>Terminal</h2><span class="muted">Safe simulated shell · no host commands are executed</span></div><button data-open="overview">← Home</button></div><div class="window-body"><div class="terminal-output" id="terminalOutput">WebLinux Terminal v1.0\nThis is a safe command simulator, not a real Linux shell.\nType "help" to see available commands.\n\nisi@weblinux:~$ <span style="color:#fff">_</span></div><form class="terminal-form" id="terminalForm"><input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="Type help, ls, pwd, date…"><button>Run</button></form><div class="quick-commands"><button data-command="help">help</button><button data-command="ls">ls</button><button data-command="whoami">whoami</button><button data-command="neofetch">neofetch</button><button data-command="clear">clear</button></div></div></div>`;
-      $('#terminalForm').addEventListener('submit', (event) => { event.preventDefault(); runCommand($('#terminalInput').value); });
-      $('#terminalInput').focus();
-      content.querySelectorAll('[data-command]').forEach(button => button.addEventListener('click', () => runCommand(button.dataset.command)));
+      content.innerHTML = `<div class="window-panel vm-panel"><div class="window-head"><div><h2>Linux Virtual Machine</h2><span class="muted">Real 32-bit Linux running in your browser with v86</span></div><div class="vm-actions"><a class="vm-link" href="https://copy.sh/v86/?profile=buildroot" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button data-open="overview">← Home</button></div></div><div class="vm-notice"><strong>WebLinux Linux VM</strong><span>Booting a lightweight Buildroot Linux system. The emulator and OS image are loaded from the v86 project servers. First boot may take a little while.</span></div><div class="vm-frame-wrap"><iframe class="vm-frame" title="Buildroot Linux virtual machine" src="https://copy.sh/v86/?profile=buildroot" allow="fullscreen; clipboard-read; clipboard-write; autoplay" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="vm-footnote">This is a genuine Linux kernel and userland emulated locally in your browser. It is a lightweight 32-bit Buildroot environment, not a full Ubuntu desktop. Internet access, persistence, and performance depend on the emulator profile and browser.</p></div>`;
     },
     files: () => {
       content.innerHTML = `<div class="window-panel"><div class="window-head"><div><h2>File Explorer</h2><span class="muted">/home/isi · demo workspace</span></div><button data-open="overview">← Home</button></div><div class="window-body"><div class="file-list"><div class="file-row"><span>📁 &nbsp; Documents</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Downloads</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Projects</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Pictures</span><small>Folder</small></div><div class="file-row"><span>📄 &nbsp; README.md</span><small>1.2 KB</small></div><div class="file-row"><span>📄 &nbsp; notes.txt</span><small>640 B</small></div><div class="file-row"><span>⚙ &nbsp; .bashrc</span><small>2.1 KB</small></div></div><p class="muted" style="margin-top:14px">These are example entries for the interface. Your computer's files are not accessed.</p></div></div>`;
@@ -61,7 +58,7 @@
     if (!apps[name]) return;
     apps[name](); menu.classList.add('hidden');
     document.querySelectorAll('.dock-item').forEach(item => item.classList.toggle('active', item.dataset.app === name));
-    $('#topStatus').textContent = name === 'overview' ? 'Browser workspace ready' : name[0].toUpperCase() + name.slice(1) + ' open';
+    $('#topStatus').textContent = name === 'overview' ? 'Browser workspace ready' : name === 'terminal' ? 'Linux VM · browser emulation' : name[0].toUpperCase() + name.slice(1) + ' open';
   }
   document.addEventListener('click', (event) => {
     const target = event.target.closest('[data-open]');
@@ -71,6 +68,6 @@
     if (!event.target.closest('#appMenu') && !event.target.closest('#menuButton')) menu.classList.add('hidden');
   });
   $('#menuButton').addEventListener('click', () => menu.classList.toggle('hidden'));
-  $('#aboutButton').addEventListener('click', () => showToast('WebLinux is a browser-based Linux workspace demo.'));
+  $('#aboutButton').addEventListener('click', () => showToast('WebLinux runs a lightweight Linux virtual machine in your browser.'));
   menu.addEventListener('click', event => { const item = event.target.closest('[data-open]'); if (item) openApp(item.dataset.open); });
 })();
