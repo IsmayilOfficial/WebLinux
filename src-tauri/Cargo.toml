@@ -1,0 +1,20 @@
+[package]
+name = "weblinux-desktop"
+version = "2.0.0"
+description = "WebLinux Desktop — Hybrid Linux Environment with Real Container Execution"
+authors = ["WebLinux Contributors"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "weblinux_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
