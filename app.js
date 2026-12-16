@@ -8,6 +8,7 @@
   let toastTimer;
   // Keep the VM iframe alive when switching between desktop applications.
   let vmFrame = null;
+  let vmPanel = null;
   const showToast = (message) => { toast.textContent = message; toast.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600); };
   const updateClock = () => {
     const now = new Date();
@@ -21,9 +22,11 @@
   const apps = {
     overview: () => { content.innerHTML = homeMarkup; },
     terminal: () => {
-      content.innerHTML = `<div class="window-panel vm-panel"><div class="window-head"><div><h2>Linux Virtual Machine</h2><span class="muted">Real 32-bit Linux running in your browser with v86</span></div><div class="vm-actions"><a class="vm-link" href="https://copy.sh/v86/?profile=buildroot" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button data-open="overview">← Home</button></div></div><div class="vm-notice"><strong>WebLinux Linux VM</strong><span id="vmSessionNotice">Booting a lightweight Buildroot Linux system. First boot may take a little while.</span></div><div class="vm-frame-wrap"><div id="vmFrameMount"></div></div><p class="vm-footnote">This is a genuine Linux kernel and userland emulated in your browser. It is a lightweight 32-bit Buildroot environment, not a full Ubuntu desktop. Switch to other WebLinux apps and return here without restarting the VM. Guest networking and saved changes depend on the profile.</p></div>`;
-      const mount = $('#vmFrameMount');
-      if (!vmFrame) {
+      if (!vmPanel) {
+        vmPanel = document.createElement('div');
+        vmPanel.className = 'window-panel vm-panel';
+        vmPanel.hidden = true;
+        vmPanel.innerHTML = `<div class="window-head"><div><h2>Linux Virtual Machine</h2><span class="muted">Real 32-bit Linux running in your browser with v86</span></div><div class="vm-actions"><a class="vm-link" href="https://copy.sh/v86/?profile=buildroot" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button data-open="overview">← Home</button></div></div><div class="vm-notice"><strong>WebLinux Linux VM</strong><span id="vmSessionNotice">Booting a lightweight Buildroot Linux system. First boot may take a little while.</span></div><div class="vm-frame-wrap" id="vmFrameMount"></div><p class="vm-footnote">This is a genuine Linux kernel and userland emulated in your browser. It is a lightweight 32-bit Buildroot environment, not a full Ubuntu desktop. Switching between WebLinux apps will keep this VM alive. Guest networking and saved changes depend on the profile.</p>`;
         vmFrame = document.createElement('iframe');
         vmFrame.className = 'vm-frame';
         vmFrame.title = 'Buildroot Linux virtual machine';
@@ -35,8 +38,11 @@
           const notice = $('#vmSessionNotice');
           if (notice) notice.textContent = 'The emulator page loaded. Linux startup may still be in progress.';
         });
+        vmPanel.querySelector('#vmFrameMount').appendChild(vmFrame);
+        $('#desktop').appendChild(vmPanel);
       }
-      mount.appendChild(vmFrame);
+      content.hidden = true;
+      vmPanel.hidden = false;
     },
     files: () => {
       content.innerHTML = `<div class="window-panel"><div class="window-head"><div><h2>File Explorer</h2><span class="muted">/home/isi · demo workspace</span></div><button data-open="overview">← Home</button></div><div class="window-body"><div class="file-list"><div class="file-row"><span>📁 &nbsp; Documents</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Downloads</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Projects</span><small>Folder</small></div><div class="file-row"><span>📁 &nbsp; Pictures</span><small>Folder</small></div><div class="file-row"><span>📄 &nbsp; README.md</span><small>1.2 KB</small></div><div class="file-row"><span>📄 &nbsp; notes.txt</span><small>640 B</small></div><div class="file-row"><span>⚙ &nbsp; .bashrc</span><small>2.1 KB</small></div></div><p class="muted" style="margin-top:14px">These are example entries for the interface. Your computer's files are not accessed.</p></div></div>`;
@@ -73,7 +79,9 @@
   }
   function openApp(name) {
     if (!apps[name]) return;
-    apps[name](); menu.classList.add('hidden');
+    apps[name]();
+    if (name !== 'terminal') { if (vmPanel) vmPanel.hidden = true; content.hidden = false; }
+    menu.classList.add('hidden');
     document.querySelectorAll('.dock-item').forEach(item => item.classList.toggle('active', item.dataset.app === name));
     $('#topStatus').textContent = name === 'overview' ? 'Browser workspace ready' : name === 'terminal' ? 'Linux VM · browser emulation' : name[0].toUpperCase() + name.slice(1) + ' open';
   }
