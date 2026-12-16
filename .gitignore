@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+backend/data/
+src-tauri/target/
+src-tauri/binaries/weblinux-agent-*
